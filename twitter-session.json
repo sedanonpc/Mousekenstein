@@ -1,0 +1,143 @@
+{
+  "cookies": [
+    {
+      "key": "guest_id_marketing",
+      "value": "v1%3A175199583734543188",
+      "expires": "2027-07-08T17:30:37.000Z",
+      "maxAge": 63072000,
+      "domain": "twitter.com",
+      "path": "/",
+      "secure": true,
+      "hostOnly": false,
+      "creation": "2025-07-08T17:30:36.954Z",
+      "lastAccessed": "2025-07-08T17:30:41.484Z",
+      "sameSite": "none"
+    },
+    {
+      "key": "guest_id_ads",
+      "value": "v1%3A175199583734543188",
+      "expires": "2027-07-08T17:30:37.000Z",
+      "maxAge": 63072000,
+      "domain": "twitter.com",
+      "path": "/",
+      "secure": true,
+      "hostOnly": false,
+      "creation": "2025-07-08T17:30:36.954Z",
+      "lastAccessed": "2025-07-08T17:30:41.484Z",
+      "sameSite": "none"
+    },
+    {
+      "key": "personalization_id",
+      "value": "\"v1_LJpgAudiyhzAk3BuJNmHAQ==\"",
+      "expires": "2027-07-08T17:30:37.000Z",
+      "maxAge": 63072000,
+      "domain": "twitter.com",
+      "path": "/",
+      "secure": true,
+      "hostOnly": false,
+      "creation": "2025-07-08T17:30:36.954Z",
+      "lastAccessed": "2025-07-08T17:30:41.484Z",
+      "sameSite": "none"
+    },
+    {
+      "key": "guest_id",
+      "value": "v1%3A175199583734543188",
+      "expires": "2027-07-08T17:30:37.000Z",
+      "maxAge": 63072000,
+      "domain": "twitter.com",
+      "path": "/",
+      "secure": true,
+      "hostOnly": false,
+      "creation": "2025-07-08T17:30:36.954Z",
+      "lastAccessed": "2025-07-08T17:30:41.484Z",
+      "sameSite": "none"
+    },
+    {
+      "key": "__cf_bm",
+      "value": "I0sxMBspZGSpTFRTh7DzMrFEWNU_o4JpwYy1230XbQE-1751995841-1.0.1.1-tgvvexgG9W90UIChzB3s02hx85MojMPF06vEbffSnGPax5Lzm1JVz9.3FkHASPCh9EDiKnyKicOngChof7I708gJc9GK_Awu0SXDnjrP6q4",
+      "expires": "2025-07-08T18:00:41.000Z",
+      "domain": "twitter.com",
+      "path": "/",
+      "secure": true,
+      "httpOnly": true,
+      "hostOnly": false,
+      "creation": "2025-07-08T17:30:36.954Z",
+      "lastAccessed": "2025-07-08T17:30:41.484Z",
+      "sameSite": "none"
+    },
+    {
+      "key": "kdt",
+      "value": "I3KQCXboMzJtgUcz2ilICITFV0YUkaK8Yb0n20tb",
+      "expires": "2027-01-06T17:30:38.000Z",
+      "maxAge": 47260800,
+      "domain": "twitter.com",
+      "path": "/",
+      "secure": true,
+      "httpOnly": true,
+      "hostOnly": false,
+      "creation": "2025-07-08T17:30:38.431Z",
+      "lastAccessed": "2025-07-08T17:30:41.484Z"
+    },
+    {
+      "key": "twid",
+      "value": "\"u=1520200946818584576\"",
+      "expires": "2030-07-07T17:30:38.000Z",
+      "maxAge": 157680000,
+      "domain": "twitter.com",
+      "path": "/",
+      "secure": true,
+      "hostOnly": false,
+      "creation": "2025-07-08T17:30:38.432Z",
+      "lastAccessed": "2025-07-08T17:30:41.484Z",
+      "sameSite": "none"
+    },
+    {
+      "key": "ct0",
+      "value": "5e03b3e81e94032330d356bfaa4ddc4d37d2248a8d0dae49f801bf06ec4ceea1c0b4530608e4092d601254a66e5a2a7b08daba1868b352fca398cfbd1a42674555648aee2c85bb79bbae7d80fb024483",
+      "expires": "2030-07-07T17:30:39.000Z",
+      "maxAge": 157680000,
+      "domain": "twitter.com",
+      "path": "/",
+      "secure": true,
+      "hostOnly": false,
+      "creation": "2025-07-08T17:30:38.432Z",
+      "lastAccessed": "2025-07-08T17:30:41.484Z",
+      "sameSite": "lax"
+    },
+    {
+      "key": "auth_token",
+      "value": "07129035758ad3f54fe4aa403325cd688e3430d2",
+      "expires": "2030-07-07T17:30:38.000Z",
+      "maxAge": 157680000,
+      "domain": "twitter.com",
+      "path": "/",
+      "secure": true,
+      "httpOnly": true,
+      "hostOnly": false,
+      "creation": "2025-07-08T17:30:38.432Z",
+      "lastAccessed": "2025-07-08T17:30:41.484Z",
+      "sameSite": "none"
+    },
+    {
+      "key": "att",
+      "value": "1-9YMDfqWn1IMoWohZPARNIB6aC3JuqS3AQOsyS1um",
+      "expires": "2025-07-09T17:30:39.000Z",
+      "maxAge": 86400,
+      "domain": "twitter.com",
+      "path": "/",
+      "secure": true,
+      "httpOnly": true,
+      "hostOnly": false,
+      "creation": "2025-07-08T17:30:38.653Z",
+      "lastAccessed": "2025-07-08T17:30:41.484Z",
+      "sameSite": "none"
+    }
+  ],
+  "timestamp": 1751995841484,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+  "deviceFingerprint": {
+    "platform": "Win32",
+    "language": "en-US",
+    "timezone": "Asia/Manila"
+  }
+}

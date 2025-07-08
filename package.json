@@ -4,8 +4,8 @@
   "main": "src/index.ts",
   "type": "module",
   "scripts": {
-    "clean": "rm -rf .aider.tags.cache.v3 dist data",
-    "clean:all": "rm -rf node_modules .aider.tags.cache.v3 content_cache dist data",
+    "clean": "rimraf .aider.tags.cache.v3 dist data",
+    "clean:all": "rimraf node_modules .aider.tags.cache.v3 content_cache dist data",
     "build": "tsup src/index.ts --format esm --dts",
     "start": "tsc && node --loader ts-node/esm src/index.ts",
     "start:service:all": "pm2 start pnpm --name=\"all\" --restart-delay=3000 --max-restarts=10 -- run start:all",
@@ -44,11 +44,16 @@
   "pnpm": {
     "overrides": {
       "onnxruntime-node": "1.20.0"
-    }
+    },
+    "onlyBuiltDependencies": [
+      "better-sqlite3"
+    ]
   },
   "devDependencies": {
+    "rimraf": "^6.0.1",
     "ts-node": "10.9.2",
     "tsup": "8.3.5",
     "typescript": "5.6.3"
-  }
+  },
+  "packageManager": "pnpm@10.12.4+sha512.5ea8b0deed94ed68691c9bad4c955492705c5eeb8a87ef86bc62c74a26b037b08ff9570f108b2e4dbd1dd1a9186fea925e527f141c648e85af45631074680184"
 }

@@ -37,9 +37,12 @@ export function createAgent(character: Character, db: any, cache: any, token: st
     modelProvider: character.modelProvider,
     evaluators: [],
     character,
-    plugins: [bootstrapPlugin, nodePlugin, character.settings?.secrets?.WALLET_PUBLIC_KEY ? solanaPlugin : null].filter(
-      Boolean
-    ),
+    plugins: [
+      bootstrapPlugin, 
+      nodePlugin, 
+      character.settings?.secrets?.WALLET_PUBLIC_KEY ? solanaPlugin : null,
+      ...(character.plugins || [])
+    ].filter(Boolean),
     providers: [],
     actions: [],
     services: [],
@@ -72,6 +75,17 @@ async function startAgent(character: Character, directClient: DirectClient) {
     runtime.clients = await initializeClients(character, runtime);
 
     directClient.registerAgent(runtime);
+
+    // Initialize Twitter plugin quote monitoring if Twitter plugin is loaded
+    if (character.plugins?.some(plugin => plugin.name === 'twitter')) {
+      try {
+        const { initializeQuoteMonitoring } = await import('../plugins/plugin-twitter/src/index.ts');
+        initializeQuoteMonitoring(runtime);
+        elizaLogger.log('✅ Twitter quote monitoring initialized');
+      } catch (error) {
+        elizaLogger.error('Failed to initialize Twitter quote monitoring:', error);
+      }
+    }
 
     // report to console
     elizaLogger.debug(`Started ${character.name} as ${runtime.agentId}`);

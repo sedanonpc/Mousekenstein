@@ -204,4 +204,50 @@ export const mentionAction: Action = {
       { user: '{{agentName}}', content: { text: "Checking for new mentions and preparing replies...", action: 'MONITOR_MENTIONS' } }
     ]
   ]
-}; 
+};
+
+// Automatic mention monitoring variables
+let mentionInterval: NodeJS.Timeout | null = null;
+
+/**
+ * Main mention monitoring function for automatic background monitoring
+ */
+async function monitorMentions(runtime: IAgentRuntime): Promise<void> {
+  try {
+    elizaLogger.log('🔄 Starting mention monitoring cycle...');
+    await processMentions(runtime);
+  } catch (error) {
+    elizaLogger.error('Error in mention monitoring:', error);
+  }
+}
+
+/**
+ * Start mention monitoring background process
+ */
+export function startMentionMonitoring(runtime: IAgentRuntime): void {
+  if (mentionInterval) {
+    elizaLogger.log('Mention monitoring already running');
+    return;
+  }
+
+  elizaLogger.log('🚀 Starting automatic mention monitoring...');
+  elizaLogger.log(`⏰ Will check for mentions every ${MENTION_CHECK_INTERVAL / (60 * 1000)} minutes`);
+  
+  // Run immediately, then on interval
+  monitorMentions(runtime);
+  
+  mentionInterval = setInterval(() => {
+    monitorMentions(runtime);
+  }, MENTION_CHECK_INTERVAL);
+}
+
+/**
+ * Stop mention monitoring background process
+ */
+export function stopMentionMonitoring(): void {
+  if (mentionInterval) {
+    clearInterval(mentionInterval);
+    mentionInterval = null;
+    elizaLogger.log('🛑 Mention monitoring stopped');
+  }
+} 

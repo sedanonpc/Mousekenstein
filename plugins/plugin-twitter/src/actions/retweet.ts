@@ -3,11 +3,16 @@ import { getAuthenticatedScraper } from './post.ts';
 import { Scraper } from 'agent-twitter-client';
 import { isAlreadyProcessed, markAsProcessed } from '../utils/tweetCache.ts';
 import { acquireExecutionLock, releaseExecutionLock } from '../utils/executionLock.ts';
+import { writeFileSync, readFileSync, existsSync } from 'fs';
+import { join } from 'path';
 
-// Retweet interval - every 1 hour (more frequent than quotes since no content generation needed)
-const RETWEET_INTERVAL = 1 * 60 * 60 * 1000; // 1 hour
+// Retweet interval - every 24 hours (1x per day)
+const RETWEET_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
 let retweetInterval: NodeJS.Timeout | null = null;
 let lastRetweetTime = 0;
+
+// Persistent timing file
+const RETWEET_TIMING_FILE = join(process.cwd(), 'retweet-timing.json');
 
 // Using shared cache from tweetCache.ts to coordinate with quote system
 
@@ -19,7 +24,7 @@ const MAX_RETWEET_AGE_HOURS = 72;
 
 // Rate limiting and timeout configuration
 const REQUEST_TIMEOUT_MS = 30000; // 30 seconds timeout
-const RATE_LIMIT_DELAY_MS = 2000; // 2 seconds between requests
+const RATE_LIMIT_DELAY_MS = 20000; // 2 seconds between requests
 const MAX_RETRY_ATTEMPTS = 3;
 const RETRY_DELAY_BASE_MS = 5000; // 5 seconds base delay for retries
 
@@ -31,6 +36,53 @@ const RETWEET_TARGET_USERS = [
   'agent_daredevil', // Your account
   // Add more high-value accounts for retweeting
 ];
+
+/**
+ * Persistent timing data structure
+ */
+interface RetweetTiming {
+  lastRetweetTime: number;
+  timestamp: number;
+}
+
+/**
+ * Save retweet timing to persistent storage
+ */
+function saveRetweetTiming(time: number): void {
+  try {
+    const timingData: RetweetTiming = {
+      lastRetweetTime: time,
+      timestamp: Date.now()
+    };
+    writeFileSync(RETWEET_TIMING_FILE, JSON.stringify(timingData, null, 2));
+    elizaLogger.log(`💾 Retweet timing saved: ${new Date(time).toISOString()}`);
+  } catch (error) {
+    elizaLogger.error('❌ Failed to save retweet timing:', error);
+  }
+}
+
+/**
+ * Load retweet timing from persistent storage
+ */
+function loadRetweetTiming(): number {
+  try {
+    if (!existsSync(RETWEET_TIMING_FILE)) {
+      elizaLogger.log('📂 No existing retweet timing file found, starting fresh');
+      return 0;
+    }
+
+    const timingData: RetweetTiming = JSON.parse(readFileSync(RETWEET_TIMING_FILE, 'utf-8'));
+    const timeSinceLastRetweet = Date.now() - timingData.lastRetweetTime;
+    
+    elizaLogger.log(`📂 Loaded retweet timing: ${new Date(timingData.lastRetweetTime).toISOString()}`);
+    elizaLogger.log(`⏰ Time since last retweet: ${Math.round(timeSinceLastRetweet / (60 * 60 * 1000))} hours`);
+    
+    return timingData.lastRetweetTime;
+  } catch (error) {
+    elizaLogger.error('❌ Failed to load retweet timing:', error);
+    return 0;
+  }
+}
 
 /**
  * Timeout wrapper for async operations
@@ -432,6 +484,7 @@ async function monitorAndRetweet(runtime: IAgentRuntime): Promise<void> {
         // Mark as processed
         markAsProcessed(selectedTweet.id, 'retweet', tweetUrl);
         lastRetweetTime = Date.now();
+        saveRetweetTiming(lastRetweetTime);
       } else {
         elizaLogger.error('❌ Failed to post retweet');
       }
@@ -454,8 +507,11 @@ export function startRetweetMonitoring(runtime: IAgentRuntime): void {
     return;
   }
 
+  // Load persistent timing on startup
+  lastRetweetTime = loadRetweetTiming();
+
   elizaLogger.log('🚀 Starting retweet monitoring...');
-  elizaLogger.log(`⏰ Will check for retweet opportunities every ${RETWEET_INTERVAL / 60000} minutes`);
+  elizaLogger.log(`⏰ Will check for retweet opportunities every ${RETWEET_INTERVAL / (60 * 60 * 1000)} hours`);
   
   // Run immediately, then on interval
   monitorAndRetweet(runtime);

@@ -5,7 +5,7 @@ import { isTweetContent, TweetSchema } from '../types.ts';
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { join } from 'path';
 
-export const DEFAULT_MAX_TWEET_LENGTH = 280;
+export const DEFAULT_MAX_TWEET_LENGTH = 100;
 
 // Session persistence
 const TWITTER_COOKIES_FILE = join(process.cwd(), 'twitter-session.json');

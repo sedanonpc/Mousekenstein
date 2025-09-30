@@ -1,13 +1,13 @@
 import { elizaLogger } from '@elizaos/core';
 
-// Global execution lock to ensure quote and retweet systems don't run simultaneously
+// Global execution lock to ensure quote, retweet, and reply systems don't run simultaneously
 let isTwitterActionInProgress = false;
-let currentAction: 'quote' | 'retweet' | null = null;
+let currentAction: 'quote' | 'retweet' | 'reply' | null = null;
 
 /**
  * Attempt to acquire the execution lock for a specific action
  */
-export async function acquireExecutionLock(action: 'quote' | 'retweet'): Promise<boolean> {
+export async function acquireExecutionLock(action: 'quote' | 'retweet' | 'reply'): Promise<boolean> {
   if (isTwitterActionInProgress) {
     elizaLogger.log(`🔒 ${action} system waiting - ${currentAction} system is currently running`);
     return false;
@@ -22,7 +22,7 @@ export async function acquireExecutionLock(action: 'quote' | 'retweet'): Promise
 /**
  * Release the execution lock
  */
-export function releaseExecutionLock(action: 'quote' | 'retweet'): void {
+export function releaseExecutionLock(action: 'quote' | 'retweet' | 'reply'): void {
   if (currentAction === action) {
     isTwitterActionInProgress = false;
     currentAction = null;

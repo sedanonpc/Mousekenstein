@@ -4,12 +4,17 @@ import { Scraper } from 'agent-twitter-client';
 import { isAlreadyProcessed, markAsProcessed } from '../utils/tweetCache.ts';
 import { acquireExecutionLock, releaseExecutionLock } from '../utils/executionLock.ts';
 import { quoteTemplate } from '../templates.ts';
-import { isTweetContent, TweetSchema } from '../types.ts';
+import { isQuoteContent, TweetSchema } from '../types.ts';
+import { writeFileSync, readFileSync, existsSync } from 'fs';
+import { join } from 'path';
 
-// Quote tweet interval - every 2 hours
-const QUOTE_TWEET_INTERVAL = 2 * 60 * 60 * 1000; // 2 hours
+// Quote tweet interval - every 12 hours (2x per day)
+const QUOTE_TWEET_INTERVAL = 12 * 60 * 60 * 1000; // 12 hours
 let quoteInterval: NodeJS.Timeout | null = null;
 let lastQuoteTime = 0;
+
+// Persistent timing file
+const QUOTE_TIMING_FILE = join(process.cwd(), 'quote-timing.json');
 
 // Using shared cache from tweetCache.ts to coordinate with retweet system
 
@@ -34,6 +39,53 @@ const TARGET_USERS = [
   'agent_daredevil', // Coinbase
   // Add more target accounts here
 ];
+
+/**
+ * Persistent timing data structure
+ */
+interface QuoteTiming {
+  lastQuoteTime: number;
+  timestamp: number;
+}
+
+/**
+ * Save quote timing to persistent storage
+ */
+function saveQuoteTiming(time: number): void {
+  try {
+    const timingData: QuoteTiming = {
+      lastQuoteTime: time,
+      timestamp: Date.now()
+    };
+    writeFileSync(QUOTE_TIMING_FILE, JSON.stringify(timingData, null, 2));
+    elizaLogger.log(`💾 Quote timing saved: ${new Date(time).toISOString()}`);
+  } catch (error) {
+    elizaLogger.error('❌ Failed to save quote timing:', error);
+  }
+}
+
+/**
+ * Load quote timing from persistent storage
+ */
+function loadQuoteTiming(): number {
+  try {
+    if (!existsSync(QUOTE_TIMING_FILE)) {
+      elizaLogger.log('📂 No existing quote timing file found, starting fresh');
+      return 0;
+    }
+
+    const timingData: QuoteTiming = JSON.parse(readFileSync(QUOTE_TIMING_FILE, 'utf-8'));
+    const timeSinceLastQuote = Date.now() - timingData.lastQuoteTime;
+    
+    elizaLogger.log(`📂 Loaded quote timing: ${new Date(timingData.lastQuoteTime).toISOString()}`);
+    elizaLogger.log(`⏰ Time since last quote: ${Math.round(timeSinceLastQuote / (60 * 60 * 1000))} hours`);
+    
+    return timingData.lastQuoteTime;
+  } catch (error) {
+    elizaLogger.error('❌ Failed to load quote timing:', error);
+    return 0;
+  }
+}
 
 /**
  * Timeout wrapper for async operations
@@ -703,6 +755,7 @@ async function executeQuoteTweet(runtime: IAgentRuntime, isManualRequest: boolea
         // Mark as processed
         markAsProcessed(selectedTweet.id, 'quote', quoteTweetUrl);
         lastQuoteTime = Date.now();
+        saveQuoteTiming(lastQuoteTime);
         return true;
       } else {
         elizaLogger.error('❌ Failed to post quote tweet');
@@ -755,8 +808,11 @@ export function startQuoteTweetMonitoring(runtime: IAgentRuntime): void {
     return;
   }
 
+  // Load persistent timing on startup
+  lastQuoteTime = loadQuoteTiming();
+
   elizaLogger.log('🚀 Starting quote tweet monitoring...');
-  elizaLogger.log(`⏰ Will check for quote opportunities every ${QUOTE_TWEET_INTERVAL / 60000} minutes`);
+  elizaLogger.log(`⏰ Will check for quote opportunities every ${QUOTE_TWEET_INTERVAL / (60 * 60 * 1000)} hours`);
   
   // Run immediately, then on interval
   monitorAndQuoteTweets(runtime);
